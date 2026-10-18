@@ -1,6 +1,9 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
 import uuid
 from core_services.models.user import Role
+from datetime import datetime
+from uuid import UUID
+from core_services.models.vendor import VendorStatus
 
 
 class RegisterRequest(BaseModel):
@@ -46,7 +49,7 @@ class VerifyEmailRequest(BaseModel):
 
 
 class GoogleAuthRequest(BaseModel):
-    id_token: str = Field(min_length=20)
+    id_token: str = Field(min_length=1)
 
 
 class TokenResponse(BaseModel):
@@ -73,3 +76,18 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str = Field(min_length=20)
     new_password: str = Field(min_length=8, max_length=72)
+
+
+class VendorResponse(BaseModel):
+    user_id: UUID
+    email: EmailStr
+    username: str
+    store_name: str
+    category: str
+    website: str | None
+    about: str
+    status: VendorStatus
+    created_at: datetime
+    approved_at: datetime | None = None
+    rejected_at: datetime | None = None
+    rejection_reason: str | None = None

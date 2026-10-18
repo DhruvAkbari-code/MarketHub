@@ -14,6 +14,8 @@ from core_services.api import (
     admin_orders,
     vendor_orders,
     coupons,
+    admin,
+    vendor,
 )
 
 api_router = APIRouter()
@@ -30,3 +32,5 @@ api_router.include_router(payments.router)
 api_router.include_router(admin_orders.router)
 api_router.include_router(vendor_orders.router)
 api_router.include_router(coupons.router)
+api_router.include_router(admin.router)
+api_router.include_router(vendor.router)

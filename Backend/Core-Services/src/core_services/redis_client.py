@@ -1,5 +1,19 @@
+import ssl
 from redis.asyncio import Redis
+from core_services.config import get_settings
 
-from core_services.config import get_settings  # adjust
+settings = get_settings()
+REDIS_URL = settings.REDIS_URL
 
-redis_client = Redis.from_url(get_settings().REDIS_URL, decode_responses=True)
+ssl_params = {}
+if REDIS_URL.startswith("rediss://"):
+    ssl_params = {"ssl_cert_reqs": ssl.CERT_NONE}
+
+redis_client = Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=5,
+    socket_keepalive=True,
+    retry_on_timeout=True,
+    **ssl_params,
+)

@@ -72,3 +72,9 @@ class ProductResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+class ProductVariantUpdate(BaseModel):
+    options: dict[str, str] | None = None
+    price: Money | None = None
+    is_active: bool | None = None

@@ -19,5 +19,9 @@ class VendorProfile(SQLModel, table=True):
     category: str = Field(max_length=50)
     website: str | None = Field(default=None, max_length=255)
     about: str = Field(max_length=1000)
+
     status: VendorStatus = Field(default=VendorStatus.pending)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    approved_at: datetime | None = None
+    rejected_at: datetime | None = None
+    rejection_reason: str | None = None

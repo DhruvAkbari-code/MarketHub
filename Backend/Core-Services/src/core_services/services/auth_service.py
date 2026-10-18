@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+
 from fastapi import HTTPException, status
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -48,11 +49,9 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
         password_hash=hash_password(data.password),
         email_verified=False,
     )
-
     session.add(user)
     await session.commit()
     await session.refresh(user)
-
     return user
 
 
@@ -74,7 +73,6 @@ async def register_vendor(session: AsyncSession, data: RegisterVendor) -> User:
         password_hash=hash_password(data.password),
         email_verified=False,
     )
-
     session.add(user)
     await session.flush()
 
@@ -86,7 +84,6 @@ async def register_vendor(session: AsyncSession, data: RegisterVendor) -> User:
         about=data.about,
     )
     session.add(vendorProfile)
-
     await session.commit()
     await session.refresh(user)
     return user
@@ -105,7 +102,6 @@ async def verify_email(session: AsyncSession, token: str) -> User:
         session.add(user)
         await session.commit()
         await session.refresh(user)
-
     return user
 
 
@@ -151,7 +147,6 @@ async def google_login(session: AsyncSession, raw_id_token: str) -> tuple[str, b
     session.add(user)
     await session.commit()
     await session.refresh(user)
-
     return create_access_token(user.id), is_new
 
 
@@ -160,15 +155,14 @@ async def login_user(session: AsyncSession, email: str, password: str) -> User:
     user = await get_user_by_email(session, email)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
         )
-
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Your Account is Disabled. Please contact support.",
         )
-
     if not user.password_hash:
         if user.google_user_id:
             raise HTTPException(
@@ -176,17 +170,16 @@ async def login_user(session: AsyncSession, email: str, password: str) -> User:
                 detail="This account uses Google Sign-in. Please sign in with Google.",
             )
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
         )
-
     if not verify_password(password, user.password_hash):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
         )
-
     if not user.email_verified:
         return user
-
     user.last_login_at = datetime.now(timezone.utc)
     session.add(user)
     await session.commit()

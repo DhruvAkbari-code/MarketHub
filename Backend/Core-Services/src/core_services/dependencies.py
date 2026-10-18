@@ -1,6 +1,7 @@
 from uuid import UUID
 from collections.abc import AsyncIterator
 from typing import Annotated
+from sqlmodel import select
 from fastapi import Depends, HTTPException, status
 from sqlmodel.ext.asyncio.session import AsyncSession
 from core_services.database import get_session
@@ -64,3 +65,35 @@ def require_roles(*allowed_roles: Role):
         return current_user
 
     return role_checker
+
+
+async def require_approved_vendor(
+    user: User = Depends(require_roles(Role.vendor)),
+    db: AsyncSession = Depends(get_db_session),
+) -> User:
+    """
+    Vendor-only dependency that also checks the vendor's store is APPROVED.
+    Any endpoint decorated with this will 403 pending/rejected vendors, even
+    if they call the API directly.
+    """
+    from core_services.models.vendor import VendorProfile, VendorStatus
+
+    result = await db.exec(
+        select(VendorProfile).where(VendorProfile.user_id == user.id)
+    )
+    profile = result.first()
+    if profile is None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Vendor profile not found.",
+        )
+    if profile.status != VendorStatus.approved:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            (
+                f"Your store is {profile.status.value}. "
+                "You can't create or modify products until an admin approves "
+                "your store."
+            ),
+        )
+    return user

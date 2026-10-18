@@ -20,6 +20,7 @@ from core_services.schemas.auth_schema import (
     RegisterVendor,
     ForgotPasswordRequest,
     ResetPasswordRequest,
+    GoogleAuthRequest,  # <-- ADDED (was missing -> NameError)
 )
 from core_services.services.auth_service import (
     register_user,
@@ -49,7 +50,6 @@ async def register(
     user = await register_user(session, payload)
     token = create_verification_token(user.id)
     background_tasks.add_task(send_verification_email, user.email, user.username, token)
-    print(token)
     return RegisterResponse(id=user.id, email=user.email, username=user.username)
 
 
@@ -62,7 +62,7 @@ async def registerVendor(
     payload: RegisterVendor,
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_db_session),
-):
+) -> RegisterResponse:
     user = await register_vendor(session, payload)
     token = create_verification_token(user.id)
     background_tasks.add_task(send_verification_email, user.email, user.username, token)
@@ -91,7 +91,7 @@ async def verify_email_endpoint(
 async def google_auth(
     payload: GoogleAuthRequest,
     session: AsyncSession = Depends(get_db_session),
-):
+) -> TokenResponse:
     access_token, is_new = await google_login(session, payload.id_token)
     return TokenResponse(access_token=access_token, is_new_user=is_new)
 
@@ -101,7 +101,7 @@ async def login(
     payload: LoginRequest,
     background_tasks: BackgroundTasks,
     session: AsyncSession = Depends(get_db_session),
-):
+) -> LoginResponse:
     user = await login_user(session, str(payload.email), payload.password)
 
     if not user.email_verified:
@@ -138,9 +138,10 @@ async def forgot_password(
             send_password_reset_email, user.email, user.username, token
         )
 
+    # Never leak the token in the response, and don't reference `token`
+    # unconditionally (it may not be defined).
     return {
-        "message": "If that email is registered, a password reset link has been sent.",
-        "token": token,
+        "message": "If that email is registered, a password reset link has been sent."
     }
 
 
@@ -149,7 +150,6 @@ async def reset_password(
     payload: ResetPasswordRequest, session: AsyncSession = Depends(get_db_session)
 ):
     await reset_user_password(session, payload.token, payload.new_password)
-
     return {
-        "message": ("Password reset successfully. Please log in with your new password")
+        "message": "Password reset successfully. Please log in with your new password"
     }
