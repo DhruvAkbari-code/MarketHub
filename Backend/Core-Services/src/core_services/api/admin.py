@@ -9,6 +9,7 @@ from core_services.dependencies import get_db_session, require_roles
 from core_services.models.user import User, Role
 from core_services.models.vendor import VendorProfile, VendorStatus
 from core_services.schemas.auth_schema import VendorResponse
+from core_services.schemas.support_schema import SupportRoleUpdateRequest
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -109,3 +110,44 @@ async def reject_vendor(
     await db.commit()
     await db.refresh(profile)
     return await _enrich(db, profile)
+
+
+# ============================================================
+# Customer care team access
+# ============================================================
+
+
+@router.patch("/users/role")
+async def set_user_role(
+    payload: SupportRoleUpdateRequest,
+    admin: User = Depends(require_roles(Role.admin)),
+    db: AsyncSession = Depends(get_db_session),
+):
+    """Grant or revoke the customer-care (support) role by email.
+
+    Only customer <-> support transitions are allowed here; admin and vendor
+    accounts must be managed through their own flows.
+    """
+    from core_services.models.user import Role as UserRole
+
+    email = payload.email.strip().lower()
+    result = await db.exec(select(User).where(User.email == email))
+    target = result.first()
+    if target is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found.")
+    if target.role in (UserRole.admin, UserRole.vendor):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Admin and vendor roles cannot be changed here.",
+        )
+
+    target.role = UserRole(payload.role)
+    db.add(target)
+    await db.commit()
+    await db.refresh(target)
+    return {
+        "user_id": str(target.id),
+        "email": target.email,
+        "username": target.username,
+        "role": target.role.value,
+    }

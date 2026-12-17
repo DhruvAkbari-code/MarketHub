@@ -19,7 +19,10 @@ import VendorProducts from "./pages/VendorProducts";
 import VendorProductForm from "./pages/VendorProductForm";
 import VendorProductManage from "./pages/VendorProductManage";
 import VendorOrders from "./pages/VendorOrders";
+import VendorPolicies from "./pages/VendorPolicies";
 import Admin from "./pages/Admin";
+import SupportChat from "./pages/SupportChat";
+import SupportPolicies from "./pages/SupportPolicies";
 
 const AUTH_PATHS = ["/login", "/register", "/register-vendor"];
 
@@ -43,6 +46,7 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
 
+            {/* any logged-in user */}
             <Route element={<ProtectedRoute />}>
               <Route path="/cart" element={<Cart />} />
               <Route path="/checkout" element={<Checkout />} />
@@ -50,17 +54,26 @@ export default function App() {
               <Route path="/orders/:id" element={<OrderDetail />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/support-chat" element={<SupportChat />} />
             </Route>
 
+            {/* vendors only */}
             <Route element={<ProtectedRoute roles={["vendor"]} />}>
               <Route path="/vendor" element={<VendorProducts />} />
               <Route path="/vendor/products/new" element={<VendorProductForm />} />
               <Route path="/vendor/products/:id" element={<VendorProductManage />} />
               <Route path="/vendor/orders" element={<VendorOrders />} />
+              <Route path="/vendor/policies" element={<VendorPolicies />} />
             </Route>
 
+            {/* admins only */}
             <Route element={<ProtectedRoute roles={["admin"]} />}>
               <Route path="/admin" element={<Admin />} />
+            </Route>
+
+            {/* admin + support staff */}
+            <Route element={<ProtectedRoute roles={["admin", "support"]} />}>
+              <Route path="/support/policies" element={<SupportPolicies />} />
             </Route>
 
             <Route path="*" element={<p className="muted">Page not found.</p>} />

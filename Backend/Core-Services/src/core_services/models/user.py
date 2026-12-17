@@ -21,7 +21,7 @@ class User(SQLModel, table=True):
     __tablename__ = "users"
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     email: str = Field(max_length=255, unique=True, index=True)
-    google_user_id: str = Field(max_length=255, unique=True, default=None)
+    google_user_id: str | None = Field(max_length=255, unique=True, default=None)
     username: str = Field(max_length=50)
     password_hash: str | None = Field(default=None)
     phone: str | None = Field(default=None, max_length=10)

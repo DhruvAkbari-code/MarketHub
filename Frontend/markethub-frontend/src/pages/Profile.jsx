@@ -3,6 +3,7 @@ import { useAuth } from "../AuthContext";
 import api, { errMsg } from "../api";
 import Alert from "../components/Alert";
 import Field from "../components/Field";
+import VendorPolicies from "./VendorPolicies";
 
 const EMPTY = {
   label: "Home",
@@ -611,7 +612,10 @@ export default function Profile() {
     { id: "addresses", label: "Addresses", icon: "📍" },
     { id: "security", label: "Password", icon: "🔒" },
     ...(isVendor
-      ? [{ id: "store", label: "My store", icon: "🏪" }]
+      ? [
+          { id: "store", label: "My store", icon: "🏪" },
+          // { id: "policies", label: "Policies", icon: "📄" },
+        ]
       : []),
   ];
 
@@ -662,6 +666,7 @@ export default function Profile() {
           {tab === "addresses" && <AddressBook />}
           {tab === "security" && <ChangePassword />}
           {tab === "store" && isVendor && <StoreDetails />}
+          {tab === "policies" && isVendor && <VendorPolicies />}
         </div>
       </div>
     </>

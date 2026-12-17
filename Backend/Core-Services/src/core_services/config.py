@@ -50,6 +50,18 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_SECRET: str
     RAZORPAY_WEBHOOK_SECRET: str
 
+    # AI customer care (RAG over vendor policies)
+    OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: str = ""
+    OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
+    OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+
+    SUPPORT_RATE_LIMIT_REQUESTS: int = 5
+    SUPPORT_RATE_LIMIT_WINDOW_SECONDS: int = 60
+    SUPPORT_RAG_TOP_K: int = 4
+    SUPPORT_RAG_MIN_SCORE: float = 0.15
+    SUPPORT_MAX_HISTORY_MESSAGES: int = 10
+
 
 @lru_cache
 def get_settings() -> Settings:

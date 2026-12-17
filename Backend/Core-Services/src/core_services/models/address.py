@@ -7,7 +7,7 @@ class Address(SQLModel, table=True):
     __tablename__ = "addresses"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    user_id: uuid.UUID = Field(foreign_key="users.id", unique=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id")
     label: str = Field(max_length=30)
     full_name: str = Field(max_length=100)
     phone: str = Field(max_length=10)

@@ -33,6 +33,7 @@ export default function Navbar() {
 
         <nav className={`nav-links ${open ? "open" : ""}`}>
           <NavLink to="/products">Shop</NavLink>
+
           {user && (
             <>
               <NavLink to="/wishlist">Wishlist</NavLink>
@@ -40,8 +41,19 @@ export default function Navbar() {
                 🛒 Cart{count > 0 && <span key={count} className="count">{count}</span>}
               </NavLink>
               <NavLink to="/orders">Orders</NavLink>
+
+              {/* {(user.role === "support" || user.role === "admin") && (
+                <NavLink to="/support/policies" style={{ color: "var(--emerald)" }}>
+                  Policy Center
+                </NavLink>
+              )} */}
+
+              <NavLink to="/support-chat" style={{ color: "var(--cyan)" }}>
+                Support
+              </NavLink>
             </>
           )}
+
           {user?.role === "vendor" && (
             <>
               <NavLink to="/vendor" end style={{ color: "var(--emerald)" }}>My store</NavLink>
